@@ -1,0 +1,137 @@
+// Prisma schema do WJ Manager
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MetodoPagamento {
+  DINHEIRO
+  PIX
+  CARTAO
+  OUTRO
+}
+
+enum StatusPagamento {
+  PENDENTE
+  PAGO
+  CANCELADO
+}
+
+model Usuario {
+  id         Int           @id @default(autoincrement())
+  nome       String
+  email      String        @unique
+  senha      String
+  createdAt  DateTime      @default(now())
+  historicos HistoricoOS[]
+}
+
+model Cliente {
+  id            Int            @id @default(autoincrement())
+  nome          String
+  cpf_cnpj      String?
+  telefone      String
+  email         String?
+  endereco      String?
+  observacoes   String?
+  ativo         Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  equipamentos  Equipamento[]
+  ordensServico OrdemServico[]
+}
+
+model Equipamento {
+  id          Int      @id @default(autoincrement())
+  clienteId   Int
+  tipo        String
+  marca       String
+  modelo      String
+  numeroSerie String?
+  descricao   String?
+  ativo       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  cliente       Cliente        @relation(fields: [clienteId], references: [id])
+  ordensServico OrdemServico[]
+}
+
+model OrdemServico {
+  id            Int      @id @default(autoincrement())
+  numero        Int      @unique
+  clienteId     Int
+  equipamentoId Int
+  problema      String
+  diagnostico   String?
+  servico       String?
+  valorMaoObra  Decimal  @default(0)
+  valorPecas    Decimal  @default(0)
+  valorTotal    Decimal  @default(0)
+  status        String   @default("ABERTA")
+  ativo         Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  cliente     Cliente       @relation(fields: [clienteId], references: [id])
+  equipamento Equipamento   @relation(fields: [equipamentoId], references: [id])
+  historicos  HistoricoOS[]
+  pecas OrdemServicoPeca[]
+  pagamentos  Pagamento[]
+}
+
+model HistoricoOS {
+  id             Int      @id @default(autoincrement())
+  ordemServicoId Int
+  usuarioId      Int
+  statusAnterior String?
+  statusNovo     String
+  observacao     String?
+  createdAt      DateTime @default(now())
+
+  ordemServico OrdemServico @relation(fields: [ordemServicoId], references: [id])
+  usuario      Usuario      @relation(fields: [usuarioId], references: [id])
+}
+model Peca {
+  id            Int      @id @default(autoincrement())
+  codigo        String   @unique
+  nome          String
+  descricao     String?
+  quantidade    Int      @default(0)
+  estoqueMinimo Int      @default(0)
+  precoCusto    Decimal  @db.Decimal(10, 2)
+  precoVenda    Decimal  @db.Decimal(10, 2)
+  ativo         Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+   ordensServico OrdemServicoPeca[]
+}
+  model OrdemServicoPeca {
+  id             Int      @id @default(autoincrement())
+  ordemServicoId Int
+  pecaId         Int
+  quantidade     Int
+  valorUnitario  Decimal  @db.Decimal(10, 2)
+  createdAt      DateTime @default(now())
+
+  ordemServico OrdemServico @relation(fields: [ordemServicoId], references: [id])
+  peca         Peca         @relation(fields: [pecaId], references: [id])
+}
+
+model Pagamento {
+  id             Int              @id @default(autoincrement())
+  ordemServicoId Int
+  valor          Decimal          @db.Decimal(10, 2)
+  metodo         MetodoPagamento
+  status         StatusPagamento  @default(PENDENTE)
+  dataPagamento  DateTime?
+  createdAt      DateTime          @default(now())
+
+  ordemServico OrdemServico @relation(fields: [ordemServicoId], references: [id])
+}
