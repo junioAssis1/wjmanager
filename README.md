@@ -1,181 +1,134 @@
-# 🔧 WJ Manager — Backend API
+# 🔧 WJ Manager — Fullstack SaaS de Gestão de Assistência Técnica
 
-Backend para SaaS de Gestão de Assistência Técnica, desenvolvido em **Node.js**, **Express**, **Prisma ORM** e **PostgreSQL**.
-
-O sistema gerencia todo o ciclo operacional de uma assistência técnica: autenticação, controle de clientes, equipamentos, abertura e fluxo de ordens de serviço (com máquina de estados finita e histórico imutável), estoque de peças com proteção de concorrência e transações financeiras com precisão decimal.
+Sistema completo para gestão operacional e financeira de assistências técnicas, oficinas e centros de reparo, composto por **Backend API RESTful** e **Frontend Web SPA Moderno**.
 
 ---
 
-## 🏛️ Arquitetura
+## 🏗️ Arquitetura do Projeto
 
-O projeto adota uma arquitetura limpa em camadas (3-Tier Layered Architecture):
-
-```
-HTTP Request
-     ↓
-[ Middlewares ]  → (Autenticação JWT & validações globais)
-     ↓
-  [ Routes ]     → (Mapeamento de rotas e verbos HTTP)
-     ↓
-[ Controllers ]  → (Validação de entrada HTTP, status codes e payloads)
-     ↓
-  [ Services ]   → (Regras de negócio, cálculos, transações atômicas e concorrência)
-     ↓
-   [ Prisma ]    → (Queries fortemente tipadas e migrations)
-     ↓
- [ PostgreSQL ]  → (Persistência e integridade relacional)
-```
-
-### Estrutura de Diretórios
+O projeto é estruturado em monorepo com separação estrita de responsabilidades:
 
 ```
-backend/
-├── prisma/
-│   ├── schema.prisma          # Modelagem relacional e enums
-│   └── migrations/            # Histórico de migrações do banco
-├── src/
-│   ├── controllers/           # Camada de controle HTTP
-│   │   ├── clienteController.js
-│   │   ├── dashboardController.js
-│   │   ├── equipamentoController.js
-│   │   ├── ordemServicoController.js
-│   │   ├── pagamentoController.js
-│   │   ├── pecaController.js
-│   │   └── usuarioController.js
-│   ├── services/              # Camada de regras de negócio
-│   │   ├── clienteService.js
-│   │   ├── dashboardService.js
-│   │   ├── equipamentoService.js
-│   │   ├── ordemServicoService.js
-│   │   ├── pagamentoService.js
-│   │   ├── pecaService.js
-│   │   └── usuarioService.js
-│   ├── routes/                # Definição e roteamento de endpoints
-│   ├── middlewares/           # authMiddleware (JWT)
-│   ├── database.js            # Conexão com PostgreSQL via driver adapter
-│   └── server.js              # Ponto de entrada da aplicação
-├── tests/                     # Bateria de testes automatizados nativos
-│   ├── auth.test.js
-│   ├── cliente_equipamento.test.js
-│   ├── estoque_financeiro.test.js
-│   └── os_fluxo.test.js
-├── .env.example               # Modelo de variáveis de ambiente
-└── package.json
+wjmanager/
+├── backend/               # API REST em Node.js, Express, Prisma e PostgreSQL
+│   ├── src/
+│   │   ├── routes/        # Mapeamento de rotas e proteção JWT
+│   │   ├── controllers/   # Validação de entradas HTTP
+│   │   ├── services/      # Lógica de negócio, transações e concorrência
+│   │   ├── middlewares/   # Autenticação e CORS
+│   │   └── database.js    # Conexão PostgreSQL via driver adapter
+│   ├── prisma/            # Modelos relacionais e migrations
+│   └── tests/             # Bateria de testes automatizados (32 testes nativos)
+│
+├── frontend/              # SPA em React 18, Vite, Tailwind CSS e Lucide Icons
+│   ├── src/
+│   │   ├── pages/         # Telas (Dashboard, Clientes, Equipamentos, OS, Estoque, Financeiro, Login)
+│   │   ├── components/    # Componentes reutilizáveis (Sidebar, Navbar, Modal)
+│   │   ├── services/      # Cliente HTTP e integração com a API
+│   │   └── context/       # Gerenciamento de estado de autenticação (JWT)
+│   ├── index.html
+│   └── vite.config.js
+│
+├── .gitignore             # Ignora credenciais, .env, builds e node_modules
+└── README.md
 ```
 
 ---
 
-## ⚙️ Tecnologias Utilizadas
+## 💻 Módulos do Sistema
 
-- **Runtime**: Node.js (ES Modules)
-- **Framework Web**: Express 5.2
-- **ORM**: Prisma 7.9 (com `@prisma/adapter-pg`)
-- **Banco de Dados**: PostgreSQL
-- **Segurança**: JSON Web Token (JWT) + BCrypt para hash de senhas
-- **Validações de Domínio**: `cpf-cnpj-validator`, `validator`
-- **Testes**: Node.js Native Test Runner (`node --test`)
+1. **Autenticação & Controle de Acesso**:
+   - Login seguro com hash BCrypt e emissão de tokens JWT (validade de 8 horas).
+   - Sessão persistida e expiração controlada com redirecionamento automático.
 
----
+2. **Dashboard Operacional & Gerencial**:
+   - KPIs em tempo real: Clientes Ativos, Ordens Abertas, Em Manutenção, Concluídas e Faturamento Total.
+   - Distribuição de Ordens de Serviço por status.
 
-## 🔒 Regras de Negócio e Mecanismos Críticos
+3. **Gestão de Clientes**:
+   - Cadastro com validação de CPF/CNPJ e formatação de telefones.
+   - Busca instantânea e exclusão lógica (*soft delete*) preservando histórico.
 
-### 1. Ciclo de Vida da Ordem de Serviço (Máquina de Estados)
-As ordens de serviço seguem transições estritas. Transições inválidas (ex: pular direto de `EM_ANALISE` para `CONCLUIDA`) são rejeitadas com `400 Bad Request`.
+4. **Gestão de Equipamentos**:
+   - Vínculo direto ao cliente proprietário.
+   - Tipo, marca, modelo, número de série e histórico de avarias.
 
-```
-ABERTA → EM_ANALISE → AGUARDANDO_APROVACAO → APROVADA → EM_MANUTENCAO → CONCLUIDA → ENTREGUE
-   ↳ (Pode ser CANCELADA a partir de qualquer estado anterior a ENTREGUE)
-```
+5. **Ordens de Serviço (Coração do Sistema)**:
+   - Máquina de estados finita com transições estritas:
+     `ABERTA` → `EM_ANALISE` → `AGUARDANDO_APROVACAO` → `APROVADA` → `EM_MANUTENCAO` → `CONCLUIDA` → `ENTREGUE` (ou `CANCELADA`).
+   - Apontamento de diagnóstico técnico e descrição do serviço executado.
+   - Baixa e associação de peças de reposição diretamente do estoque.
+   - Linha do tempo de histórico de auditoria imutável (`HistoricoOS`).
 
-Cada mudança de status é executada em **transação atômica** (`$transaction`), gravando simultaneamente a alteração da OS e o registro no histórico (`HistoricoOS`).
+6. **Estoque de Peças com Proteção de Concorrência**:
+   - Controle de quantidade e alertas visuais de estoque mínimo.
+   - Movimentações manuais de entrada e saída.
+   - **Lock otimista / atualização condicional no PostgreSQL**: impede que duas requisições simultâneas causem *race condition* ou deixem o estoque negativo.
 
-### 2. Proteção de Concorrência no Estoque
-Na utilização de peças em uma OS, a baixa de estoque utiliza **atualização condicional atômica** no banco:
-```javascript
-await tx.peca.updateMany({
-    where: {
-        id: pecaId,
-        quantidade: { gte: quantidade } // Garante que o estoque não fique negativo
-    },
-    data: {
-        quantidade: { decrement: quantidade }
-    }
-});
-```
-Mesmo com requisições disparadas simultaneamente no mesmo milissegundo, o PostgreSQL bloqueia a concorrência e impede que o saldo fique negativo.
-
-### 3. Integridade Financeira
-- Pagamentos utilizam o tipo `Decimal` do Prisma para evitar imprecisões de ponto flutuante.
-- É impossível registrar pagamentos que ultrapassem o valor total da Ordem de Serviço.
-- OS canceladas ou entregues não aceitam novos pagamentos nem alterações de valores.
-
-### 4. Exclusão Lógica (Soft Delete)
-Clientes e Equipamentos utilizam o campo `ativo: Boolean`. A desativação preserva o histórico de ordens de serviço anteriores e impede novas OSs para cadastros inativos.
+7. **Financeiro e Pagamentos**:
+   - Registro de pagamentos parciais e integrais (PIX, Cartão, Dinheiro, Outro).
+   - Cálculos em precisão monetária `Decimal` do Prisma.
+   - Bloqueio inteligente impedindo pagamentos superiores ao saldo devedor da OS.
+   - Apuração de faturamento geral consolidado.
 
 ---
 
-## 🚀 Como Executar o Projeto
+## 🚀 Como Executar o Projeto Localmente
 
 ### Pré-requisitos
-- Node.js 18+ (recomendado Node 20 ou superior)
-- PostgreSQL rodando localmente ou via container Docker
+- Node.js 18+ (recomendado Node 20+)
+- PostgreSQL rodando localmente ou via Docker
 
-### 1. Clonar o repositório
+### 1. Clonar o Repositório
 ```bash
 git clone https://github.com/seu-usuario/wjmanager.git
-cd wjmanager/backend
+cd wjmanager
 ```
 
-### 2. Instalar dependências
+### 2. Configurar e Iniciar o Backend
 ```bash
+cd backend
+
+# Instalar dependências
 npm install
-```
 
-### 3. Configurar variáveis de ambiente
-Crie um arquivo `.env` baseado no `.env.example`:
-```bash
+# Configurar variáveis de ambiente
 cp .env.example .env
-```
-Edite o `.env` com a URL do seu PostgreSQL e a sua chave secreta JWT:
-```env
-DATABASE_URL="postgresql://usuario:senha@localhost:5432/wj_manager"
-JWT_SECRET="seu_segredo_jwt_super_seguro_aqui"
-PORT=3000
-```
+# Edite o arquivo .env com sua URL de conexão PostgreSQL e segredo JWT
 
-### 4. Executar as migrações do banco
-```bash
+# Executar migrações do banco de dados
 npx prisma migrate deploy
-```
 
-### 5. Iniciar o servidor
-```bash
-# Modo desenvolvimento (com auto-reload)
+# Iniciar o servidor em desenvolvimento
 npm run dev
-
-# Modo produção
-npm start
 ```
-O servidor estará acessível em `http://localhost:3000`.
+O backend estará rodando em `http://localhost:3000`.
+
+### 3. Iniciar o Frontend
+Em outro terminal:
+```bash
+cd frontend
+
+# Instalar dependências
+npm install
+
+# Iniciar o servidor de desenvolvimento
+npm run dev
+```
+O frontend estará acessível em `http://localhost:5173`.
 
 ---
 
-## 🧪 Executando os Testes Automatizados
+## 🧪 Bateria de Testes Automatizados
 
-O projeto utiliza a suíte nativa de testes do Node.js:
+O backend possui uma suíte completa de **32 testes automatizados** utilizando o *Node.js Native Test Runner*:
 
 ```bash
+cd backend
 npm test
 ```
-
-Os testes cobrem:
-- **Autenticação**: Registro, senhas com bcrypt, geração/validação de JWT, rejeição de credenciais inválidas.
-- **Clientes e Equipamentos**: Validação de CPF/CNPJ, soft delete, bloqueios de vínculo inativo.
-- **Ordens de Serviço**: Máquina de estados, diagnósticos, cancelamento e histórico imutável.
-- **Estoque e Financeiro**: Utilização atômica de peças, detecção de estoque insuficiente, limites de pagamento e cálculo de faturamento.
 
 ---
 
 ## 📄 Licença
-
-Este projeto está sob a licença ISC.
+Distribuído sob a licença ISC. Desenvolvido para gestão profissional de assistência técnica.
