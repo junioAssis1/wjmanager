@@ -128,13 +128,13 @@ export function Equipamentos() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por tipo, marca, modelo ou cliente..."
-            className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800"
+            className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800"
           />
         </div>
 
         <button
           onClick={abrirNovo}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all"
+          className="px-4 py-2 bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all"
         >
           <Plus className="w-4 h-4" />
           Novo Equipamento
@@ -163,7 +163,7 @@ export function Equipamentos() {
                 {filtrados.map((eq) => (
                   <tr key={eq.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="px-6 py-4 font-semibold text-slate-800 flex items-center gap-2">
-                      <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
+                      <div className="p-2 rounded-lg bg-orange-50 text-orange-600">
                         <Laptop className="w-4 h-4" />
                       </div>
                       <span>{eq.tipo}</span>
@@ -185,7 +185,7 @@ export function Equipamentos() {
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => abrirEditar(eq)}
-                          className="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
+                          className="p-1.5 text-slate-400 hover:text-orange-600 rounded-lg hover:bg-orange-50 transition-colors"
                           title="Editar"
                         >
                           <Edit2 className="w-4 h-4" />
@@ -225,7 +225,7 @@ export function Equipamentos() {
               required
               value={form.clienteId}
               onChange={(e) => setForm({ ...form, clienteId: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
             >
               <option value="" disabled>Selecione um cliente...</option>
               {clientes.map(c => (
@@ -245,7 +245,7 @@ export function Equipamentos() {
                 placeholder="Ex: Notebook"
                 value={form.tipo}
                 onChange={(e) => setForm({ ...form, tipo: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
               />
             </div>
             <div>
@@ -256,7 +256,7 @@ export function Equipamentos() {
                 placeholder="Ex: Dell"
                 value={form.marca}
                 onChange={(e) => setForm({ ...form, marca: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
               />
             </div>
             <div>
@@ -267,7 +267,7 @@ export function Equipamentos() {
                 placeholder="Ex: Inspiron 15"
                 value={form.modelo}
                 onChange={(e) => setForm({ ...form, modelo: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
               />
             </div>
           </div>
@@ -279,7 +279,7 @@ export function Equipamentos() {
               placeholder="Opcional"
               value={form.numeroSerie}
               onChange={(e) => setForm({ ...form, numeroSerie: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
             />
           </div>
 
@@ -290,7 +290,7 @@ export function Equipamentos() {
               placeholder="Ex: Riscos na tampa, sem carregador"
               value={form.descricao}
               onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
             ></textarea>
           </div>
 
@@ -305,7 +305,7 @@ export function Equipamentos() {
             <button
               type="submit"
               disabled={salvando}
-              className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm transition-all disabled:opacity-50"
+              className="px-4 py-2 text-sm bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white font-semibold rounded-lg shadow-sm transition-all disabled:opacity-50"
             >
               {salvando ? 'Salvando...' : 'Salvar'}
             </button>

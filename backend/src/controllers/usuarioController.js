@@ -5,7 +5,11 @@ export async function criarUsuario(req, res) {
     try {
         const { nome, email, senha } = req.body;
 
-        if (!nome || !email || !senha) {
+        if (
+            typeof nome !== "string" || !nome.trim() ||
+            typeof email !== "string" || !email.trim() ||
+            typeof senha !== "string" || !senha
+        ) {
             return res.status(400).json({ mensagem: "Digite um usuário válido" });
         }
 
@@ -13,7 +17,15 @@ export async function criarUsuario(req, res) {
             return res.status(400).json({ mensagem: "Digite um email válido" });
         }
 
-        const usuario = await usuarioService.cadastrarUsuario({ nome, email, senha });
+        if (senha.length < 6) {
+            return res.status(400).json({ mensagem: "A senha deve ter pelo menos 6 caracteres" });
+        }
+
+        const usuario = await usuarioService.cadastrarUsuario({
+            nome: nome.trim(),
+            email: email.trim().toLowerCase(),
+            senha
+        });
         return res.status(201).json(usuario);
     } catch (error) {
         if (error.code === "P2002") {
@@ -59,8 +71,16 @@ export async function atualizarUsuario(req, res) {
             return res.status(400).json({ mensagem: "ID do usuário inválido" });
         }
 
+        if (req.usuario.id !== id) {
+            return res.status(403).json({ mensagem: "Você não tem permissão para alterar outro usuário" });
+        }
+
         const { nome, email, senha } = req.body;
-        if (!nome || !email || !senha) {
+        if (
+            typeof nome !== "string" || !nome.trim() ||
+            typeof email !== "string" || !email.trim() ||
+            typeof senha !== "string" || !senha
+        ) {
             return res.status(400).json({ mensagem: "Digite dados válidos" });
         }
 
@@ -68,11 +88,22 @@ export async function atualizarUsuario(req, res) {
             return res.status(400).json({ mensagem: "Digite um email válido" });
         }
 
-        const usuario = await usuarioService.atualizarUsuario(id, { nome, email, senha });
+        if (senha.length < 6) {
+            return res.status(400).json({ mensagem: "A senha deve ter pelo menos 6 caracteres" });
+        }
+
+        const usuario = await usuarioService.atualizarUsuario(id, {
+            nome: nome.trim(),
+            email: email.trim().toLowerCase(),
+            senha
+        });
         return res.status(200).json(usuario);
     } catch (error) {
         if (error.code === "P2002") {
             return res.status(409).json({ mensagem: "E-mail já cadastrado no sistema" });
+        }
+        if (error.code === "P2025") {
+            return res.status(404).json({ mensagem: "Usuário não encontrado" });
         }
         console.error(error);
         return res.status(500).json({ mensagem: "Erro ao atualizar usuário" });
@@ -86,9 +117,16 @@ export async function deletarUsuario(req, res) {
             return res.status(400).json({ mensagem: "ID do usuário inválido" });
         }
 
+        if (req.usuario.id !== id) {
+            return res.status(403).json({ mensagem: "Você não tem permissão para excluir outro usuário" });
+        }
+
         await usuarioService.excluirUsuario(id);
         return res.status(200).json({ mensagem: "Usuário deletado com sucesso" });
     } catch (error) {
+        if (error.code === "P2025") {
+            return res.status(404).json({ mensagem: "Usuário não encontrado" });
+        }
         console.error(error);
         return res.status(500).json({ mensagem: "Erro ao deletar usuário" });
     }
@@ -98,11 +136,11 @@ export async function login(req, res) {
     try {
         const { email, senha } = req.body;
 
-        if (!email || !senha) {
+        if (typeof email !== "string" || typeof senha !== "string" || !email.trim() || !senha) {
             return res.status(400).json({ mensagem: "E-mail e senha são obrigatórios" });
         }
 
-        const authResult = await usuarioService.autenticarUsuario(email, senha);
+        const authResult = await usuarioService.autenticarUsuario(email.trim().toLowerCase(), senha);
         return res.status(200).json({
             mensagem: "Login realizado com sucesso",
             token: authResult.token

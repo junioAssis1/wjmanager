@@ -205,14 +205,14 @@ export function OrdensServico() {
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar por número, cliente, equipamento..."
-              className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800"
+              className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800"
             />
           </div>
 
           <select
             value={filtroStatus}
             onChange={(e) => setFiltroStatus(e.target.value)}
-            className="px-3 py-2 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
           >
             <option value="TODOS">Todos os Status</option>
             {Object.keys(STATUS_COLORS).map(st => (
@@ -233,7 +233,7 @@ export function OrdensServico() {
             setErro('');
             setModalNovaOS(true);
           }}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all"
+          className="px-4 py-2 bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all"
         >
           <Plus className="w-4 h-4" />
           Abrir Ordem de Serviço
@@ -304,7 +304,7 @@ export function OrdensServico() {
                               <button
                                 onClick={() => setModalStatus(os)}
                                 title="Alterar Status"
-                                className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                className="p-1.5 text-slate-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
                               >
                                 <ChevronRight className="w-4 h-4" />
                               </button>
@@ -380,7 +380,7 @@ export function OrdensServico() {
               required
               value={formNova.numero}
               onChange={(e) => setFormNova({ ...formNova, numero: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
             />
           </div>
 
@@ -398,7 +398,7 @@ export function OrdensServico() {
                   equipamentoId: eqDisponivel?.id || ''
                 });
               }}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
             >
               <option value="" disabled>Selecione um cliente...</option>
               {clientes.map(c => (
@@ -413,7 +413,7 @@ export function OrdensServico() {
               required
               value={formNova.equipamentoId}
               onChange={(e) => setFormNova({ ...formNova, equipamentoId: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
             >
               <option value="" disabled>Selecione o equipamento...</option>
               {equipamentosDoCliente.map(eq => (
@@ -433,13 +433,13 @@ export function OrdensServico() {
               value={formNova.problema}
               onChange={(e) => setFormNova({ ...formNova, problema: e.target.value })}
               placeholder="Ex: Aparelho molhou e não dá imagem na tela..."
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
             ></textarea>
           </div>
 
           <div className="pt-2 flex justify-end gap-2">
             <button type="button" onClick={() => setModalNovaOS(false)} className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
-            <button type="submit" className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm">Abrir OS</button>
+            <button type="submit" className="px-4 py-2 text-sm bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white font-semibold rounded-lg shadow-sm">Abrir OS</button>
           </div>
         </form>
       </Modal>
@@ -460,7 +460,7 @@ export function OrdensServico() {
                   className={`w-full py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-between transition-all ${
                     prox === 'CANCELADA'
                       ? 'bg-red-50 text-red-700 hover:bg-red-100'
-                      : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+                      : 'bg-orange-50 text-orange-700 hover:bg-orange-100'
                   }`}
                 >
                   <span>Mudar para {prox}</span>
@@ -484,7 +484,7 @@ export function OrdensServico() {
               value={formDiag.diagnostico}
               onChange={(e) => setFormDiag({ ...formDiag, diagnostico: e.target.value })}
               placeholder="Descreva o defeito diagnosticado na bancada..."
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
             ></textarea>
           </div>
           <div>
@@ -494,12 +494,12 @@ export function OrdensServico() {
               value={formDiag.servico}
               onChange={(e) => setFormDiag({ ...formDiag, servico: e.target.value })}
               placeholder="Descreva os procedimentos realizados..."
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
             ></textarea>
           </div>
           <div className="pt-2 flex justify-end gap-2">
             <button type="button" onClick={() => setModalDiagnostico(null)} className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
-            <button type="submit" className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm">Salvar</button>
+            <button type="submit" className="px-4 py-2 text-sm bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white font-semibold rounded-lg shadow-sm">Salvar</button>
           </div>
         </form>
       </Modal>
@@ -513,7 +513,7 @@ export function OrdensServico() {
               required
               value={formItemPeca.pecaId}
               onChange={(e) => setFormItemPeca({ ...formItemPeca, pecaId: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
             >
               <option value="" disabled>Selecione uma peça...</option>
               {pecas.map(p => (
@@ -531,12 +531,12 @@ export function OrdensServico() {
               required
               value={formItemPeca.quantidade}
               onChange={(e) => setFormItemPeca({ ...formItemPeca, quantidade: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
             />
           </div>
           <div className="pt-2 flex justify-end gap-2">
             <button type="button" onClick={() => setModalPeca(null)} className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
-            <button type="submit" className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm">Confirmar Baixa</button>
+            <button type="submit" className="px-4 py-2 text-sm bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white font-semibold rounded-lg shadow-sm">Confirmar Baixa</button>
           </div>
         </form>
       </Modal>
@@ -553,12 +553,12 @@ export function OrdensServico() {
               required
               value={formMaoObra}
               onChange={(e) => setFormMaoObra(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
             />
           </div>
           <div className="pt-2 flex justify-end gap-2">
             <button type="button" onClick={() => setModalValor(null)} className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
-            <button type="submit" className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm">Salvar Valor</button>
+            <button type="submit" className="px-4 py-2 text-sm bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white font-semibold rounded-lg shadow-sm">Salvar Valor</button>
           </div>
         </form>
       </Modal>
@@ -572,14 +572,14 @@ export function OrdensServico() {
             <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
               {historicoLista.map((h) => (
                 <div key={h.id} className="relative">
-                  <div className="absolute -left-6 top-1 w-3 h-3 rounded-full bg-blue-600 ring-4 ring-white"></div>
+                  <div className="absolute -left-6 top-1 w-3 h-3 rounded-full bg-orange-500 ring-4 ring-white"></div>
                   <div className="text-xs text-slate-400 mb-0.5 flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {new Date(h.createdAt).toLocaleString('pt-BR')}
                   </div>
                   <p className="text-sm font-semibold text-slate-800">
                     {h.statusAnterior ? `${h.statusAnterior} → ` : ''}
-                    <span className="text-blue-600">{h.statusNovo}</span>
+                    <span className="text-orange-600">{h.statusNovo}</span>
                   </p>
                   {h.observacao && <p className="text-xs text-slate-500 mt-0.5">{h.observacao}</p>}
                 </div>

@@ -102,15 +102,15 @@ export function Financeiro() {
               {faturamento?.quantidadePagamentos || 0}
             </p>
           </div>
-          <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
+          <div className="p-3 bg-orange-50 text-orange-600 rounded-2xl">
             <CheckCircle className="w-6 h-6" />
           </div>
         </div>
 
-        <div className="p-6 bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl shadow-lg shadow-blue-500/20 flex flex-col justify-between">
+        <div className="p-6 bg-gradient-to-br from-zinc-900 via-zinc-900 to-orange-950 text-white rounded-2xl shadow-lg border border-orange-500/20 flex flex-col justify-between">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-blue-200">Ação Rápida</span>
-            <p className="text-sm font-medium text-blue-100 mt-0.5">Registre entradas financeiras com baixa imediata de saldo.</p>
+            <span className="text-xs font-semibold uppercase tracking-wider text-orange-400">Ação Rápida</span>
+            <p className="text-sm font-medium text-zinc-200 mt-0.5">Registre entradas financeiras com baixa imediata de saldo.</p>
           </div>
           <button
             onClick={() => {
@@ -124,7 +124,7 @@ export function Financeiro() {
               setErro('');
               setModalAberto(true);
             }}
-            className="mt-4 px-4 py-2 bg-white text-blue-700 font-semibold rounded-xl text-sm hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+            className="mt-4 px-4 py-2 bg-gradient-to-r from-orange-600 to-orange-500 text-white font-semibold rounded-xl text-sm hover:from-orange-500 hover:to-amber-500 transition-all shadow-md shadow-orange-600/25 flex items-center justify-center gap-2"
           >
             <Plus className="w-4 h-4" />
             Novo Pagamento
@@ -143,7 +143,7 @@ export function Financeiro() {
           <select
             value={osSelecionada || ''}
             onChange={(e) => selecionarOS(Number(e.target.value))}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
           >
             {ordens.map(os => (
               <option key={os.id} value={os.id}>
@@ -235,7 +235,7 @@ export function Financeiro() {
               required
               value={form.ordemServicoId}
               onChange={(e) => setForm({ ...form, ordemServicoId: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
             >
               <option value="" disabled>Selecione uma OS...</option>
               {ordens.map(os => (
@@ -257,7 +257,7 @@ export function Financeiro() {
                 placeholder="0.00"
                 value={form.valor}
                 onChange={(e) => setForm({ ...form, valor: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
               />
             </div>
 
@@ -267,7 +267,7 @@ export function Financeiro() {
                 required
                 value={form.metodo}
                 onChange={(e) => setForm({ ...form, metodo: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
               >
                 <option value="PIX">PIX</option>
                 <option value="CARTAO">Cartão</option>
@@ -284,7 +284,7 @@ export function Financeiro() {
                 required
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
               >
                 <option value="PAGO">PAGO</option>
                 <option value="PENDENTE">PENDENTE</option>
@@ -297,14 +297,14 @@ export function Financeiro() {
                 type="date"
                 value={form.dataPagamento}
                 onChange={(e) => setForm({ ...form, dataPagamento: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="pt-2 flex justify-end gap-2">
             <button type="button" onClick={() => setModalAberto(false)} className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
-            <button type="submit" disabled={salvando} className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm">
+            <button type="submit" disabled={salvando} className="px-4 py-2 text-sm bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white font-semibold rounded-lg shadow-sm">
               {salvando ? 'Registrando...' : 'Confirmar Pagamento'}
             </button>
           </div>

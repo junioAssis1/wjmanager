@@ -1,13 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  Users, 
-  Laptop, 
-  ClipboardList, 
-  Package, 
+import {
+  LayoutDashboard,
+  Users,
+  Laptop,
+  ClipboardList,
+  Package,
   DollarSign,
-  Wrench
 } from 'lucide-react';
 
 const navItems = [
@@ -21,20 +20,18 @@ const navItems = [
 
 export function Sidebar() {
   return (
-    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col h-screen fixed left-0 top-0 border-r border-slate-800 z-30 select-none">
+    <aside className="w-64 bg-surface-950 text-zinc-300 flex flex-col h-screen fixed left-0 top-0 border-r border-zinc-800/80 z-30 select-none">
       {/* Brand / Logo */}
-      <div className="h-16 flex items-center px-6 gap-3 border-b border-slate-800">
-        <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
-          <Wrench className="w-5 h-5" />
-        </div>
-        <div>
-          <span className="font-bold text-lg text-white tracking-tight">WJ Manager</span>
-          <span className="block text-[11px] text-blue-400 font-medium -mt-1">Assistência Técnica</span>
-        </div>
+      <div className="px-5 py-5 flex items-center justify-center border-b border-zinc-800/80 bg-gradient-to-b from-zinc-900/60 to-transparent">
+        <img
+          src="/wj-logo.png"
+          alt="WJ Assistência Técnica"
+          className="w-full max-w-[168px] h-auto object-contain drop-shadow-[0_4px_14px_rgba(249,115,22,0.28)]"
+        />
       </div>
 
       {/* Navigation links */}
-      <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+      <nav className="flex-1 px-3.5 py-6 space-y-1.5 overflow-y-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -42,10 +39,10 @@ export function Sidebar() {
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   isActive
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                    ? 'bg-gradient-to-r from-orange-600 to-orange-500 text-white shadow-md shadow-orange-600/25'
+                    : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
                 }`
               }
             >
@@ -57,8 +54,11 @@ export function Sidebar() {
       </nav>
 
       {/* Footer Info */}
-      <div className="p-4 border-t border-slate-800 text-xs text-slate-500 text-center">
-        v1.0.0 — SaaS Produção
+      <div className="p-4 border-t border-zinc-800/80 text-center">
+        <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-500 block">
+          Manutenção • Reparos • Soluções
+        </span>
+        <span className="text-[11px] text-zinc-600 mt-0.5 block">v1.0.0 — WJ Manager</span>
       </div>
     </aside>
   );

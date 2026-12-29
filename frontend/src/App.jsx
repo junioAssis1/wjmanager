@@ -33,7 +33,7 @@ function ProtectedLayout() {
   const currentTitle = titles[location.pathname] || 'WJ Manager';
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-zinc-50 flex">
       {/* Sidebar fixo */}
       <Sidebar />
 

@@ -130,5 +130,27 @@ npm test
 
 ---
 
+## ☁️ Deploy em Produção (Vercel + Render + Neon/Supabase)
+
+Arquitetura recomendada para manter estabilidade com Prisma 7 + PostgreSQL e custo inicial zero:
+
+1. **Banco PostgreSQL (Neon ou Supabase):**
+   - Crie um banco gratuito e copie a connection string com `?sslmode=require`.
+2. **Backend no Render (usando [render.yaml](render.yaml)):**
+   - Conecte o repositório no Render → *New Blueprint* (ou crie um *Web Service* com `Root Directory: backend`).
+   - Defina `DATABASE_URL` e `FRONTEND_URL` (URL HTTPS do frontend na Vercel).
+   - O `JWT_SECRET` será gerado automaticamente e `ALLOW_PUBLIC_REGISTER` fica `"false"`.
+   - O build roda `npm install && npx prisma generate` e o pre-deploy roda `npx prisma migrate deploy`.
+   - Para criar o primeiro usuário administrador, rode no shell do serviço:
+     ```bash
+     ADMIN_NOME="Seu Nome" ADMIN_EMAIL="voce@empresa.com" ADMIN_SENHA="uma-senha-forte" npm run create-admin
+     ```
+3. **Frontend na Vercel:**
+   - Importe o repositório na Vercel com `Root Directory: frontend`.
+   - Configure a variável de ambiente `VITE_API_URL` com a URL pública do backend no Render (ex.: `https://wjmanager-api.onrender.com`).
+   - O arquivo `frontend/vercel.json` já cuida do rewrite das rotas SPA e dos cabeçalhos HTTP de segurança.
+
+---
+
 ## 📄 Licença
 Distribuído sob a licença ISC. Desenvolvido para gestão profissional de assistência técnica.
