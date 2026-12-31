@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ordemServicoService, clienteService, equipamentoService, pecaService } from '../services/api';
 import { Modal } from '../components/Modal';
+import { imprimirComprovanteOS } from '../utils/imprimirOS';
 import { 
-  Plus, Search, Filter, History, Clock, 
+  Plus, Search, Filter, History, Clock, Printer,
   Wrench, DollarSign, XCircle, CheckCircle2, ChevronRight, User, Laptop, PackagePlus
 } from 'lucide-react';
 
@@ -29,11 +31,12 @@ const PROXIMOS_STATUS = {
 };
 
 export function OrdensServico() {
+  const [searchParams] = useSearchParams();
   const [ordens, setOrdens] = useState([]);
   const [clientes, setClientes] = useState([]);
   const [equipamentos, setEquipamentos] = useState([]);
   const [pecas, setPecas] = useState([]);
-  const [filtroStatus, setFiltroStatus] = useState('TODOS');
+  const [filtroStatus, setFiltroStatus] = useState(() => searchParams.get('status') || 'TODOS');
   const [busca, setBusca] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -166,6 +169,16 @@ export function OrdensServico() {
       setHistoricoLista(hist || []);
     } catch (err) {
       alert('Erro ao carregar histórico: ' + err.message);
+    }
+  }
+
+  // Imprimir / Gerar PDF Comprovante
+  async function imprimirOS(os) {
+    try {
+      const comprovante = await ordemServicoService.comprovante(os.id);
+      imprimirComprovanteOS(comprovante);
+    } catch (err) {
+      alert('Erro ao gerar comprovante: ' + err.message);
     }
   }
 
@@ -340,6 +353,14 @@ export function OrdensServico() {
                               </button>
                             </>
                           )}
+
+                          <button
+                            onClick={() => imprimirOS(os)}
+                            title="Imprimir / PDF Comprovante"
+                            className="p-1.5 text-zinc-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                          >
+                            <Printer className="w-4 h-4" />
+                          </button>
 
                           <button
                             onClick={() => abrirHistorico(os)}

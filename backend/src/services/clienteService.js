@@ -29,6 +29,16 @@ export async function listarClientesAtivos() {
 }
 
 /**
+ * Listagem de clientes desativados
+ */
+export async function listarClientesInativos() {
+    return await prisma.cliente.findMany({
+        where: { ativo: false },
+        orderBy: { nome: "asc" }
+    });
+}
+
+/**
  * Busca de cliente ativo por ID
  */
 export async function buscarClienteAtivoPorId(id) {

@@ -60,7 +60,9 @@ export async function criarCliente(req, res) {
 
 export async function listarClientes(req, res) {
     try {
-        const clientes = await clienteService.listarClientesAtivos();
+        const clientes = req.query.ativo === "false"
+            ? await clienteService.listarClientesInativos()
+            : await clienteService.listarClientesAtivos();
         return res.status(200).json(clientes);
     } catch (error) {
         console.error(error);

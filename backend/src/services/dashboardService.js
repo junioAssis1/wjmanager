@@ -1,41 +1,52 @@
 import prisma from "../database.js";
+import { Prisma } from "../generated/prisma/index.js";
 
 /**
  * Métricas gerais do dashboard
  */
 export async function obterResumoDashboard() {
-    const totalClientes = await prisma.cliente.count({
-        where: { ativo: true }
-    });
+    const [
+        totalClientes,
+        osAbertas,
+        osEmManutencao,
+        osConcluidas,
+        pagamentos,
+        movimentacoes
+    ] = await Promise.all([
+        prisma.cliente.count({ where: { ativo: true } }),
+        prisma.ordemServico.count({ where: { ativo: true, status: "ABERTA" } }),
+        prisma.ordemServico.count({ where: { ativo: true, status: "EM_MANUTENCAO" } }),
+        prisma.ordemServico.count({ where: { ativo: true, status: "CONCLUIDA" } }),
+        prisma.pagamento.findMany({ where: { status: "PAGO" }, select: { valor: true } }),
+        prisma.movimentacaoCaixa.findMany({ select: { tipo: true, valor: true } })
+    ]);
 
-    const osAbertas = await prisma.ordemServico.count({
-        where: { status: "ABERTA" }
-    });
-
-    const osEmManutencao = await prisma.ordemServico.count({
-        where: { status: "EM_MANUTENCAO" }
-    });
-
-    const osConcluidas = await prisma.ordemServico.count({
-        where: { status: "CONCLUIDA" }
-    });
-
-    const pagamentos = await prisma.pagamento.findMany({
-        where: { status: "PAGO" },
-        select: { valor: true }
-    });
-
-    const faturamento = pagamentos.reduce(
-        (total, pagamento) => total + Number(pagamento.valor),
-        0
+    const faturamentoOS = pagamentos.reduce(
+        (total, pagamento) => total.add(pagamento.valor),
+        new Prisma.Decimal(0)
     );
+
+    const totalEntradasCaixa = movimentacoes
+        .filter((m) => m.tipo === "ENTRADA")
+        .reduce((total, m) => total.add(m.valor), new Prisma.Decimal(0));
+
+    const totalSaidasCaixa = movimentacoes
+        .filter((m) => m.tipo === "SAIDA")
+        .reduce((total, m) => total.add(m.valor), new Prisma.Decimal(0));
+
+    const faturamento = faturamentoOS.add(totalEntradasCaixa);
+    const saldoCaixa = faturamento.sub(totalSaidasCaixa);
 
     return {
         totalClientes,
         osAbertas,
         osEmManutencao,
         osConcluidas,
-        faturamento
+        faturamento: Number(faturamento),
+        faturamentoOS: Number(faturamentoOS),
+        totalEntradasCaixa: Number(totalEntradasCaixa),
+        totalSaidasCaixa: Number(totalSaidasCaixa),
+        saldoCaixa: Number(saldoCaixa)
     };
 }
 
@@ -43,28 +54,39 @@ export async function obterResumoDashboard() {
  * Informações detalhadas do dashboard
  */
 export async function obterInformacoesDetalhadas() {
-    const clientesAtivos = await prisma.cliente.count({
-        where: { ativo: true }
-    });
+    const [
+        clientesAtivos,
+        clientesInativos,
+        ordensServico,
+        pagamentos,
+        movimentacoes
+    ] = await Promise.all([
+        prisma.cliente.count({ where: { ativo: true } }),
+        prisma.cliente.count({ where: { ativo: false } }),
+        prisma.ordemServico.groupBy({
+            by: ["status"],
+            where: { ativo: true },
+            _count: { id: true }
+        }),
+        prisma.pagamento.findMany({ where: { status: "PAGO" }, select: { valor: true } }),
+        prisma.movimentacaoCaixa.findMany({ select: { tipo: true, valor: true } })
+    ]);
 
-    const clientesInativos = await prisma.cliente.count({
-        where: { ativo: false }
-    });
-
-    const ordensServico = await prisma.ordemServico.groupBy({
-        by: ["status"],
-        _count: { id: true }
-    });
-
-    const pagamentos = await prisma.pagamento.findMany({
-        where: { status: "PAGO" },
-        select: { valor: true }
-    });
-
-    const faturamento = pagamentos.reduce(
-        (total, pagamento) => total + Number(pagamento.valor),
-        0
+    const faturamentoOS = pagamentos.reduce(
+        (total, pagamento) => total.add(pagamento.valor),
+        new Prisma.Decimal(0)
     );
+
+    const totalEntradasCaixa = movimentacoes
+        .filter((m) => m.tipo === "ENTRADA")
+        .reduce((total, m) => total.add(m.valor), new Prisma.Decimal(0));
+
+    const totalSaidasCaixa = movimentacoes
+        .filter((m) => m.tipo === "SAIDA")
+        .reduce((total, m) => total.add(m.valor), new Prisma.Decimal(0));
+
+    const faturamento = faturamentoOS.add(totalEntradasCaixa);
+    const saldoCaixa = faturamento.sub(totalSaidasCaixa);
 
     return {
         clientes: {
@@ -72,6 +94,10 @@ export async function obterInformacoesDetalhadas() {
             inativos: clientesInativos
         },
         ordensServico,
-        faturamento
+        faturamento: Number(faturamento),
+        faturamentoOS: Number(faturamentoOS),
+        totalEntradasCaixa: Number(totalEntradasCaixa),
+        totalSaidasCaixa: Number(totalSaidasCaixa),
+        saldoCaixa: Number(saldoCaixa)
     };
 }

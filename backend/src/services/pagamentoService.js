@@ -109,3 +109,40 @@ export async function calcularFaturamentoGeral() {
         quantidadePagamentos: pagamentos.length
     };
 }
+
+/**
+ * Lista todos os pagamentos com dados básicos da OS e do cliente
+ */
+export async function listarTodosPagamentos() {
+    return await prisma.pagamento.findMany({
+        orderBy: [{ dataPagamento: "desc" }, { createdAt: "desc" }],
+        include: {
+            ordemServico: {
+                select: {
+                    id: true,
+                    numero: true,
+                    status: true,
+                    valorTotal: true,
+                    cliente: {
+                        select: { id: true, nome: true }
+                    }
+                }
+            }
+        }
+    });
+}
+
+/**
+ * Exclui um pagamento (útil para remover lançamentos de teste ou incorretos)
+ */
+export async function excluirPagamento(id) {
+    const existente = await prisma.pagamento.findUnique({ where: { id } });
+
+    if (!existente) {
+        const erro = new Error("Pagamento não encontrado");
+        erro.statusCode = 404;
+        throw erro;
+    }
+
+    return await prisma.pagamento.delete({ where: { id } });
+}

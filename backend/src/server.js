@@ -8,6 +8,7 @@ import ordemServicoRoutes from "./routes/ordemServicoRoutes.js";
 import pecaRoutes from "./routes/pecaRoutes.js";
 import pagamentoRoutes from "./routes/pagamentoRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import caixaRoutes from "./routes/caixaRoutes.js";
 
 if (!process.env.JWT_SECRET) {
     console.error("ERRO FATAL: Variável de ambiente JWT_SECRET não está definida.");
@@ -73,6 +74,7 @@ app.use("/ordens-servico", ordemServicoRoutes);
 app.use("/pecas", pecaRoutes);
 app.use("/pagamentos", pagamentoRoutes);
 app.use("/dashboard", dashboardRoutes);
+app.use("/caixa", caixaRoutes);
 
 app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok" });

@@ -431,3 +431,45 @@ export async function obterValores(id) {
 
     return os;
 }
+
+/**
+ * Dados completos da OS para geração de comprovante / impressão / PDF
+ */
+export async function obterComprovanteOS(id) {
+    const os = await prisma.ordemServico.findFirst({
+        where: { id, ativo: true },
+        include: {
+            cliente: true,
+            equipamento: true,
+            pecas: {
+                orderBy: { createdAt: "asc" },
+                include: {
+                    peca: {
+                        select: { id: true, codigo: true, nome: true }
+                    }
+                }
+            },
+            pagamentos: {
+                orderBy: { createdAt: "asc" }
+            }
+        }
+    });
+
+    if (!os) {
+        const erro = new Error("Ordem de serviço não encontrada");
+        erro.statusCode = 404;
+        throw erro;
+    }
+
+    const totalPago = os.pagamentos
+        .filter((p) => p.status === "PAGO")
+        .reduce((acc, p) => acc.add(p.valor), new Prisma.Decimal(0));
+
+    const saldoRestante = new Prisma.Decimal(os.valorTotal).sub(totalPago);
+
+    return {
+        ...os,
+        totalPago,
+        saldoRestante
+    };
+}

@@ -2,7 +2,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export async function request(endpoint, options = {}) {
   const token = localStorage.getItem('@wjmanager:token');
-  
+
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
@@ -19,7 +19,7 @@ export async function request(endpoint, options = {}) {
   }
 
   const response = await fetch(`${API_URL}${endpoint}`, config);
-  
+
   // Tratar logout em caso de token expirado
   if (response.status === 401 && !endpoint.includes('/usuarios/login')) {
     localStorage.removeItem('@wjmanager:token');
@@ -55,6 +55,7 @@ export const authService = {
 // ----------------------------------------------------------------------
 export const clienteService = {
   listar: () => request('/clientes'),
+  listarInativos: () => request('/clientes?ativo=false'),
   buscar: (id) => request(`/clientes/${id}`),
   criar: (dados) => request('/clientes', { method: 'POST', body: dados }),
   atualizar: (id, dados) => request(`/clientes/${id}`, { method: 'PUT', body: dados }),
@@ -78,6 +79,7 @@ export const equipamentoService = {
 export const ordemServicoService = {
   listar: () => request('/ordens-servico'),
   buscar: (id) => request(`/ordens-servico/${id}`),
+  comprovante: (id) => request(`/ordens-servico/${id}/comprovante`),
   criar: (dados) => request('/ordens-servico', { method: 'POST', body: dados }),
   atualizar: (id, dados) => request(`/ordens-servico/${id}`, { method: 'PUT', body: dados }),
   deletar: (id) => request(`/ordens-servico/${id}`, { method: 'DELETE' }),
@@ -107,9 +109,20 @@ export const pecaService = {
 // PAGAMENTOS / FINANCEIRO
 // ----------------------------------------------------------------------
 export const pagamentoService = {
+  listar: () => request('/pagamentos'),
   registrar: (dados) => request('/pagamentos', { method: 'POST', body: dados }),
+  deletar: (id) => request(`/pagamentos/${id}`, { method: 'DELETE' }),
   porOS: (ordemServicoId) => request(`/pagamentos/${ordemServicoId}`),
   faturamento: () => request('/pagamentos/faturamento'),
+};
+
+// ----------------------------------------------------------------------
+// CAIXA (ENTRADAS E SAÍDAS MANUAIS)
+// ----------------------------------------------------------------------
+export const caixaService = {
+  listar: () => request('/caixa'),
+  registrar: (dados) => request('/caixa', { method: 'POST', body: dados }),
+  deletar: (id) => request(`/caixa/${id}`, { method: 'DELETE' }),
 };
 
 // ----------------------------------------------------------------------

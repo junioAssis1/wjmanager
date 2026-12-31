@@ -113,3 +113,41 @@ export async function consultarFaturamento(req, res) {
         });
     }
 }
+
+export async function listarPagamentos(req, res) {
+    try {
+        const pagamentos = await pagamentoService.listarTodosPagamentos();
+        return res.status(200).json(pagamentos);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            mensagem: "Erro ao listar pagamentos"
+        });
+    }
+}
+
+export async function deletarPagamento(req, res) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensagem: "ID do pagamento inválido"
+            });
+        }
+
+        await pagamentoService.excluirPagamento(id);
+        return res.status(200).json({
+            mensagem: "Pagamento excluído com sucesso"
+        });
+    } catch (error) {
+        if (error.statusCode) {
+            return res.status(error.statusCode).json({
+                mensagem: error.message
+            });
+        }
+        console.error(error);
+        return res.status(500).json({
+            mensagem: "Erro ao excluir pagamento"
+        });
+    }
+}

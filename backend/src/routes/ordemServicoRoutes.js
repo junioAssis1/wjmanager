@@ -11,7 +11,8 @@ import { criarOrdemServico,
     cancelarOrdemServico, 
     finalizarOrdemServico,
     consultarHistorico,
-    consultarValorOS} from "../controllers/ordemServicoController.js";
+    consultarValorOS,
+    consultarComprovanteOS} from "../controllers/ordemServicoController.js";
 import { verificarToken } from "../middlewares/authMiddleware.js";
 
 const router = Router();
@@ -21,6 +22,7 @@ router.use(verificarToken);
 router.post("/", criarOrdemServico);
 router.get("/", listarOrdensServico);
 router.get("/:id/valor", consultarValorOS);
+router.get("/:id/comprovante", consultarComprovanteOS);
 router.get("/:id",buscarOrdemServico);
 router.put("/:id", atualizarOrdemServico);
 router.delete("/:id", deletarOrdemServico);

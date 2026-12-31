@@ -308,3 +308,21 @@ export async function consultarValorOS(req, res) {
         return res.status(500).json({ mensagem: "Erro ao consultar valor da ordem de serviço" });
     }
 }
+
+export async function consultarComprovanteOS(req, res) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({ mensagem: "ID da ordem de serviço inválido" });
+        }
+
+        const comprovante = await osService.obterComprovanteOS(id);
+        return res.status(200).json(comprovante);
+    } catch (error) {
+        if (error.statusCode) {
+            return res.status(error.statusCode).json({ mensagem: error.message });
+        }
+        console.error(error);
+        return res.status(500).json({ mensagem: "Erro ao gerar comprovante da ordem de serviço" });
+    }
+}

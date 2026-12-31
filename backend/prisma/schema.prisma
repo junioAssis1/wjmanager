@@ -22,6 +22,11 @@ enum StatusPagamento {
   CANCELADO
 }
 
+enum TipoMovimentacaoCaixa {
+  ENTRADA
+  SAIDA
+}
+
 model Usuario {
   id         Int           @id @default(autoincrement())
   nome       String
@@ -134,4 +139,16 @@ model Pagamento {
   createdAt      DateTime          @default(now())
 
   ordemServico OrdemServico @relation(fields: [ordemServicoId], references: [id])
+}
+
+model MovimentacaoCaixa {
+  id         Int                   @id @default(autoincrement())
+  tipo       TipoMovimentacaoCaixa
+  descricao  String
+  categoria  String?
+  valor      Decimal               @db.Decimal(10, 2)
+  metodo     MetodoPagamento
+  data       DateTime              @default(now())
+  observacao String?
+  createdAt  DateTime              @default(now())
 }
