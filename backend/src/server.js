@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import helmet from "helmet";
+import prisma from "./database.js";
 import usuarioRoutes from "./routes/usuarioRoutes.js";
 import equipamentoRoutes from "./routes/equipamentoRoutes.js";
 import clienteRoutes from "./routes/clienteRoutes.js";
@@ -76,7 +77,23 @@ app.use("/pagamentos", pagamentoRoutes);
 app.use("/dashboard", dashboardRoutes);
 app.use("/caixa", caixaRoutes);
 
-app.get("/health", (req, res) => {
+let ultimaAquecidaDb = 0;
+
+app.get("/health", async (req, res) => {
+    if (req.query.warm === "1") {
+        const agora = Date.now();
+        // Limita a uma consulta de aquecimento a cada 30s para proteger o Neon
+        if (agora - ultimaAquecidaDb > 30_000) {
+            ultimaAquecidaDb = agora;
+            try {
+                await prisma.$queryRaw`SELECT 1`;
+                return res.status(200).json({ status: "ok", db: "warm" });
+            } catch {
+                return res.status(200).json({ status: "ok", db: "warming" });
+            }
+        }
+        return res.status(200).json({ status: "ok", db: "cached" });
+    }
     res.status(200).json({ status: "ok" });
 });
 

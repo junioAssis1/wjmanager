@@ -1,5 +1,13 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
+/**
+ * Acorda o servidor (Render) e o banco (Neon) silenciosamente em segundo plano
+ * enquanto o usuário digita e-mail e senha na tela de login.
+ */
+export function aquecerServidor() {
+  fetch(`${API_URL}/health?warm=1`, { method: 'GET' }).catch(() => {});
+}
+
 export async function request(endpoint, options = {}) {
   const token = localStorage.getItem('@wjmanager:token');
 

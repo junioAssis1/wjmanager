@@ -102,7 +102,13 @@ export async function excluirUsuario(id) {
  */
 export async function autenticarUsuario(email, senha) {
     const usuario = await prisma.usuario.findUnique({
-        where: { email }
+        where: { email },
+        select: {
+            id: true,
+            nome: true,
+            email: true,
+            senha: true
+        }
     });
 
     if (!usuario) {

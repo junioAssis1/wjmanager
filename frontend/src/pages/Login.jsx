@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { aquecerServidor } from '../services/api';
 import { Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
 
 export function Login() {
@@ -9,6 +10,22 @@ export function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [error, setError] = useState('');
+  const [demorando, setDemorando] = useState(false);
+
+  // Acorda Render + Neon assim que a tela de login abre
+  useEffect(() => {
+    aquecerServidor();
+  }, []);
+
+  // Feedback visual caso o servidor esteja saindo de hibernação
+  useEffect(() => {
+    if (!loading) {
+      setDemorando(false);
+      return;
+    }
+    const timer = setTimeout(() => setDemorando(true), 3000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -98,7 +115,7 @@ export function Login() {
             className="w-full py-3 px-4 bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white font-bold rounded-xl shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50 text-sm"
           >
             {loading ? (
-              <span>Autenticando...</span>
+              <span>{demorando ? 'Acordando servidor, aguarde...' : 'Autenticando...'}</span>
             ) : (
               <>
                 <span>Acessar Painel</span>
